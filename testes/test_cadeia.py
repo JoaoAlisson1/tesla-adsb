@@ -1,22 +1,23 @@
 import os
-
 from core.cadeia import gerar_cadeia, verificar_chave
 
-if __name__ == "__main__":
+
+def test_geracao_e_validacao_cadeia_hash():
     N = 5
     cadeia = gerar_cadeia(N)
 
-    print(f"Tamanho total da cadeia (N + Raiz K0): {len(cadeia)}")
-    print(f"K0 (Raiz pública): {cadeia[0].hex()[:16]}...")
-    print(f"K1 (Chave do Int 1): {cadeia[1].hex()[:16]}...")
+    # Deve conter N chaves de intervalo + 1 chave raiz K0
+    assert len(cadeia) == N + 1
+    assert len(cadeia[0]) == 32
 
-    k1 = cadeia[1]
     k0 = cadeia[0]
-    valido_legitimo = verificar_chave(k1, k0)
-    print(f"\n[TESTE 1] Chave K1 é válida contra K0? -> {valido_legitimo}")
+    k1 = cadeia[1]
+    k3 = cadeia[3]
 
-    #  Validação de uma chave falsa (Spoofing)
-    # Simula um atacante tentando usar uma chave aleatória
+    # Validação direta (K1 -> K0) e por múltiplos saltos (K3 -> K0)
+    assert verificar_chave(k1, 1, k0, 0) is True
+    assert verificar_chave(k3, 3, k0, 0) is True
+
+    # Validação contra chave falsa (spoofing)
     chave_falsa = os.urandom(32)
-    valido_falso = verificar_chave(chave_falsa, k0)
-    print(f"[TESTE 2] Chave FALSA é aceita contra K0? -> {valido_falso}")
+    assert verificar_chave(chave_falsa, 1, k0, 0) is False

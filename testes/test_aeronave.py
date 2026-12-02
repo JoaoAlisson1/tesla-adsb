@@ -1,11 +1,11 @@
+import time
 from core.mensagem import MensagemADSB
 from entidades.aeronave import Aeronave
 
-if __name__ == "__main__":
-    import time
 
-    aviao = Aeronave(icao="E48C12", n_intervalos=5)
-    print(f"Chave Raiz K0 (hex): {aviao.chave_raiz.hex()[:16]}...")
+def test_transmissao_aeronave():
+    aviao = Aeronave(icao="E48C12", n_intervalos=5, atraso_divulgacao=2)
+    assert len(aviao.chave_raiz) == 32
 
     msg = MensagemADSB(
         icao="E48C12",
@@ -17,7 +17,9 @@ if __name__ == "__main__":
     )
 
     pacote = aviao.transmitir(msg)
-    print("\n--- Pacote Transmitido (Intervalo 1) ---")
-    print(f"MAC (hex): {pacote['mac'].hex()}")
-    print(f"Chave Revelada (K0 hex): {pacote['chave_revelada'].hex()[:16]}...")
-    print(f"Próximo Intervalo: {aviao.intervalo_atual}")
+
+    assert pacote.intervalo_i == 1
+    assert len(pacote.mac) == 8
+    assert pacote.idx_chave_revelada == -1
+    assert pacote.chave_revelada == b""
+    assert aviao.intervalo_atual == 2
