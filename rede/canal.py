@@ -18,10 +18,11 @@ class CanalRadio:
             "intervalos_perdidos": []
         }
 
-    def transmitir(self, pacote: Any) -> tuple[Any | None, float]:
+    def transmitir(self, pacote: Any, tempo_atual: float = None) -> tuple[Any | None, float]:
 
         self.estatisticas["enviados"] += 1
-        tempo_envio = time.time()
+        modo_simulado = tempo_atual is not None
+        tempo_envio = tempo_atual if modo_simulado else time.time()
 
         if random.random() < self.prob_perda:
             self.estatisticas["perdidos"] += 1
@@ -41,7 +42,10 @@ class CanalRadio:
         variacao = random.uniform(-self.variacao_max, self.variacao_max)
         atraso_total = max(0.0, self.latencia_base + variacao)
 
-        time.sleep(atraso_total)
-        tempo_recepcao = time.time()
+        if modo_simulado:
+            tempo_recepcao = tempo_envio + atraso_total
+        else:
+            time.sleep(atraso_total)
+            tempo_recepcao = time.time()
 
         return pacote, tempo_recepcao
