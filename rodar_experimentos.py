@@ -27,15 +27,16 @@ def executar_cenario(nome_cenario: str, n_mensagens: int, prob_perda: float, lat
     tot_rodadas = n_mensagens + d
 
     for idx in range(tot_rodadas):
+        tempo_emissao = t_zero + (idx * t_int)
+
         if idx < n_mensagens:
-            msg = MensagemADSB("ABC123", -23.5 + idx * 0.01, -46.6 + idx * 0.01, 10000.0, 250.0, time.time())
+            msg = MensagemADSB("ABC123", -23.5 + idx * 0.01, -46.6 + idx * 0.01, 10000.0, 250.0, tempo_emissao)
         else:
-            msg = MensagemADSB("ABC123", 0.0, 0.0, 0.0, 0.0, time.time())
+            msg = MensagemADSB("ABC123", 0.0, 0.0, 0.0, 0.0, tempo_emissao)
 
         pacote = aeronave.transmitir(msg)
-        pacote_rec, t_rec = canal.transmitir(pacote)
+        pacote_rec, t_rec = canal.transmitir(pacote, tempo_atual=tempo_emissao)
         estacao.receber(pacote_rec, t_rec)
-        time.sleep(0.005)
 
     for evento in estacao.historico_eventos:
         evento["cenario"] = nome_cenario
